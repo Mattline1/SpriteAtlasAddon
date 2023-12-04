@@ -62,6 +62,11 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
         description="Example Tooltip",
         default=True,
     )
+    export_godot_sprite_frames: BoolProperty(
+        name="Export Godot Sprite Frames .tres",
+        description="Example Tooltip",
+        default=False,
+    )
     export_bevy_json: BoolProperty(
         name="Export Bevy JSON",
         description="Example Tooltip",
@@ -206,6 +211,7 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
 
         col.prop(self, "export_json")
         col.prop(self, "export_bevy_json")
+        col.prop(self, "export_godot_sprite_frames")
         col.prop(self, "export_xml")
         col.prop(self, "export_mono")
 
@@ -225,6 +231,9 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
 
         if self.export_bevy_json:
             bpy.ops.mk_sprites.export_bevy_image_json(filepath = self.filepath)
+
+        if self.export_godot_sprite_frames:
+            bpy.ops.mk_sprites.export_godot_sprite_frames(filepath = self.filepath)
 
         if self.export_xml or self.export_mono:
             bpy.ops.mk_sprites.export_image_xml(filepath = self.filepath, use_mono = self.export_mono)
