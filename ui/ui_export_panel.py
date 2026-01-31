@@ -193,10 +193,6 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
         name="use_jpeg2k_ycc",
         default=False,
     )
-    use_zbuffer: IntProperty(
-        name="use_zbuffer",
-        default=0,
-    )
 
     @classmethod
     def poll(self, context):
@@ -212,8 +208,6 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
             col.template_image_settings(context.scene.render.image_settings, color_management=False)
 
         col.prop(self, "export_json")
-        #col.prop(self, "export_asesprite json")
-
         col.prop(self, "export_xml")
         col.prop(self, "export_mono")
 
@@ -224,7 +218,7 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
             return {'FINISHED'}
 
         if self.export_image:
-            export_props.image_props[export_props.active_image].image.filepath_raw = self.filepath #os.path.join(self.filepath, "TEMP IMAGE NAME.png")
+            export_props.image_props[export_props.active_image].image.filepath_raw = self.filepath
             export_props.image_props[export_props.active_image].image.save()
             pass
 
@@ -245,7 +239,6 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
         rs.use_jpeg2k_cinema_48 = self.use_jpeg2k_cinema_48
         rs.use_jpeg2k_cinema_preset = self.use_jpeg2k_cinema_preset
         rs.use_jpeg2k_ycc = self.use_jpeg2k_ycc
-        rs.use_zbuffer = self.use_zbuffer
         rs.color_depth = self.color_depth
         rs.file_format = self.file_format
 
@@ -264,7 +257,6 @@ class MK_SPRITES_OP_export_image_data(bpy.types.Operator):
         self.use_jpeg2k_cinema_48 = rs.use_jpeg2k_cinema_48
         self.use_jpeg2k_cinema_preset = rs.use_jpeg2k_cinema_preset
         self.use_jpeg2k_ycc = rs.use_jpeg2k_ycc
-        self.use_zbuffer = rs.use_zbuffer
         self.color_depth = rs.color_depth
         self.file_format = rs.file_format
 
