@@ -37,17 +37,22 @@ class MK_SPRITES_OP_export_bevy_image_json(bpy.types.Operator):
                 if action_obj is None or action_obj.action is None:
                     continue
 
-                action_mode =  action_obj.action.get("mode", "Repeat X")
-                print(f"Setting up action {action_obj.action.name}, r:{obj_rot},n:{n}, mode: {action_mode}")
+                print(f"Setting up action {action_obj.action.name}, r:{obj_rot},n:{n}")
                 action_name = action_obj.action.name + "_" + str(obj_rot)
                 animations[action_name] = {
-                    "mode": action_mode,
                     "fps": context.scene.render.fps,
                     "size_x": mk_render_props.resolution_x,
                     "size_y": mk_render_props.resolution_y,
                     "frames": list(range(GetActionFrameCount(action_obj.action, frame_step))),
                     "row": n
                 }
+
+                # add custom properties to the output dictionary
+                for key, val in action_obj.action.items():
+                    if key in '_RNA_UI':
+                        continue
+                    animations[action_name][key] = val
+
                 n += 1
 
         img_path = os.path.splitext(self.filepath)
@@ -84,31 +89,39 @@ class MK_SPRITES_OP_export_image_json(bpy.types.Operator):
         image_height = active_image.image.size[1]
 
         n = 0
-        items = []
+        actions = []
         for obj_rot in range(active_image.object_angles):
             for action_obj in active_image.object_actions:
                 if (action_obj == None or action_obj.action == None):
                     continue
 
-                item = {}
-                item["frames"] = GetActionFrameCount(action_obj.action, frame_step)
-                item["framerate"] = context.scene.render.fps // frame_step
-                item["loop"] = True
-                item["name"] = action_obj.action.name + "_" + str(obj_rot)
-                item["width"] = mk_render_props.resolution_x
-                item["height"] = mk_render_props.resolution_y
                 posX, posY = GetTilePos(mk_render_props.resolution_x, mk_render_props.resolution_y, image_width, image_height, n)
-                item["source_x"] = str(posX)
-                item["source_y"] = str(posY)
-                item["texture"] = os.path.basename(self.filepath)
 
-                items.append(item)
+                action = {
+                    "frames" : GetActionFrameCount(action_obj.action, frame_step),
+                    "framerate": context.scene.render.fps // frame_step,
+                    "loop": True,
+                    "name": action_obj.action.name + "_" + str(obj_rot),
+                    "width": mk_render_props.resolution_x,
+                    "height": mk_render_props.resolution_y,
+                    "source_x": str(posX),
+                    "source_y": str(posY),
+                    "texture": os.path.basename(self.filepath)
+                }
+
+                # add custom properties to the action
+                for key, val in action_obj.action.items():
+                    if key in '_RNA_UI':
+                        continue
+                    action[key] = val
+
+                actions.append(action)
                 n += 1
 
         img_path = os.path.splitext(self.filepath)
 
         f = open(img_path[0] + ".json", 'w')
-        f.write(json.dumps(items, indent=2, sort_keys=True))
+        f.write(json.dumps(actions, indent=2, sort_keys=True))
         f.close()
 
         return {'FINISHED'}
@@ -151,26 +164,32 @@ class MK_SPRITES_OP_export_image_xml(bpy.types.Operator):
                 if (action_obj == None or action_obj.action == None):
                     continue
 
-                item = xml.SubElement(animations, "Item")
+                action = xml.SubElement(animations, "Item")
 
-                xml.SubElement(item, "frames").text = str(GetActionFrameCount(action_obj.action, frame_step))
-                xml.SubElement(item, "framerate").text = str(context.scene.render.fps // frame_step)
-                xml.SubElement(item, "loop").text = "True"
-                xml.SubElement(item, "name").text = action_obj.action.name + "_" + str(obj_rot)
+                xml.SubElement(action, "frames").text = str(GetActionFrameCount(action_obj.action, frame_step))
+                xml.SubElement(action, "framerate").text = str(context.scene.render.fps // frame_step)
+                xml.SubElement(action, "loop").text = "True"
+                xml.SubElement(action, "name").text = action_obj.action.name + "_" + str(obj_rot)
 
                 width = mk_render_props.resolution_x
                 height = mk_render_props.resolution_y
                 posX, posY = GetTilePos(width, height, image_width, image_height, n)
 
                 if self.use_mono:
-                    xml.SubElement(item, "source").text = make_mono_source(width, height, posX, posY)
+                    xml.SubElement(action, "source").text = make_mono_source(width, height, posX, posY)
                 else:
-                    xml.SubElement(item, "width").text = str(width)
-                    xml.SubElement(item, "height").text = str(height)
-                    xml.SubElement(item, "source_x").text = str(posX)
-                    xml.SubElement(item, "source_y").text = str(posY)
+                    xml.SubElement(action, "width").text = str(width)
+                    xml.SubElement(action, "height").text = str(height)
+                    xml.SubElement(action, "source_x").text = str(posX)
+                    xml.SubElement(action, "source_y").text = str(posY)
 
-                xml.SubElement(item, "texture").text = os.path.basename(self.filepath)
+                # add custom properties to the action
+                for key, val in action_obj.action.items():
+                    if key in '_RNA_UI':
+                        continue
+                    xml.SubElement(action, key).text = str(val)
+
+                xml.SubElement(action, "texture").text = os.path.basename(self.filepath)
                 n+=1
 
         img_path = os.path.splitext(self.filepath)
