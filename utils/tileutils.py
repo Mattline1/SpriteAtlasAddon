@@ -1,15 +1,23 @@
 import bpy
-import os
 import math
+
+from .animutils import GetActionFrameCount
 
 def CeilToMultiple(number, multiple):
     return multiple * math.ceil(float(number) / float(multiple))
 
-def AutoImageSize(width, height, count):
-    sqr_count =  math.ceil(math.sqrt(count))
-    lin_len_x = width * sqr_count
-    lin_len_y = height * sqr_count
+def AutoImageSizeSquare(frame_width, frame_height, frame_count):
+    sqr_count =  math.ceil(math.sqrt(frame_count))
+    lin_len_x = frame_width * sqr_count
+    lin_len_y = frame_height * sqr_count
     return (lin_len_x, lin_len_y)
+
+def AutoImageSizeNonSquare(frame_width, frame_height, animations, rotations, step=1):
+    # Find the longest animation by the number of frames
+    max_frames = max(GetActionFrameCount(anim['action'], step) for anim in animations)
+    sheet_width = frame_width * max_frames
+    sheet_height = frame_height * rotations * len(animations)
+    return (sheet_width, sheet_height)
 
 def GetTilePos(tile_width, tile_height, sheet_width, sheet_height, index):
     tiles_per_row = sheet_width // tile_width
@@ -27,6 +35,8 @@ def PasteImage(target, source, posx, posy, spritesheet_height):
     posy = spritesheet_height - posy - height
 
     if posy < 0 or posx + width > target.size[0] or posy + height > target.size[1]:
+        print(spritesheet_height, height)
+        print(posy, posx)
         raise ValueError("Attempting to paste image out of the bounds of the target spritesheet.")
 
     for Y in range(height):
@@ -56,12 +66,12 @@ def TilePathsIntoImage(spritesheet_name_string, image_path_list, width, height):
             spritesheet = bpy.data.images.new(spritesheet_name_string, width, height, alpha=True)
 
     else:
-        print("Creating new spritesheet: %s" % spritesheet_name_string)
+        print("Creating new spritesheet: %s (%s %s)" % (spritesheet_name_string, width, height))
         spritesheet = bpy.data.images.new(spritesheet_name_string, width, height, alpha=True)
 
     # load sprites and append into sheet
 
-    print("Spritesheet resolution: %s %s" % (spritesheet.resolution[0],spritesheet.resolution[1]))
+    print("Spritesheet res: %s %s size(%s, %s)" % (spritesheet.resolution[0],spritesheet.resolution[1], spritesheet.size[0], spritesheet.size[1]))
     for i in range(len(image_path_list)):
 
         path = image_path_list[i]
