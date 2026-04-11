@@ -2,7 +2,6 @@ import os
 import bpy
 
 def GetTempFolder():
-    #render_path = bpy.context.scene.render.filepath
     return os.path.join(bpy.app.tempdir, "tmp")
 
 def CreateTempFolder():

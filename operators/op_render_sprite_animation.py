@@ -1,19 +1,9 @@
 import os
 import bpy
 import math
-import mathutils
 
 from ..utils.ioutils import CreateTempFolder, GetTempFolder, ClearTempFolder
-from ..utils.tileutils import TilePathsIntoImage, AutoImageSize
-
-def get_scene_framerate(context):
-    frame_start = context.scene.frame_start
-    frame_end = context.scene.frame_end
-
-def get_action_frame_count(action):
-    frame_start = int(action.frame_range[0])
-    frame_end = int(action.frame_range[1])
-    return frame_end - frame_start
+from ..utils.tileutils import TilePathsIntoImage, AutoImageSizeSquare, AutoImageSizeNonSquare
 
 class MK_SPRITES_OP_render_sprite_animation(bpy.types.Operator):
     """render subject to sprite atlass"""
@@ -43,6 +33,7 @@ class MK_SPRITES_OP_render_sprite_animation(bpy.types.Operator):
             rotations = 1
 
         file_type_ext = context.scene.render.file_extension
+        frame_step = context.scene.frame_step
 
         for i in range(rotations):
             img_path = os.path.join(GetTempFolder(), str(self.n))
@@ -53,7 +44,7 @@ class MK_SPRITES_OP_render_sprite_animation(bpy.types.Operator):
             if frames > 0:
                 bpy.ops.render.render( animation = True)
 
-                for f in range(first_frame, first_frame + frames + 1):
+                for f in range(first_frame, first_frame + frames + 1, frame_step):
                     renderpaths.append(img_path + str(f).zfill(4) + file_type_ext)
 
             else:
@@ -81,6 +72,22 @@ class MK_SPRITES_OP_render_sprite_animation(bpy.types.Operator):
             subject.animation_data.action = anim.action
             self.render_frames(context, renderpaths, frame_start, frame_range, subject)
 
+    def AutoImageSize(self, mk_render_props, mk_subject_props, frame_count, frame_step):
+        if mk_render_props.square_resolution:
+            return AutoImageSizeSquare(
+                    mk_render_props.resolution_x,
+                    mk_render_props.resolution_y,
+                    frame_count
+                )
+        else:
+            return AutoImageSizeNonSquare(
+                    mk_render_props.resolution_x,
+                    mk_render_props.resolution_y,
+                    mk_subject_props.obj_actions,
+                    mk_subject_props.rotations,
+                    frame_step
+                )
+
     def execute(self, context):
         scene = context.scene
         mk_export_props = scene.mk_sprites_export_panel_properties
@@ -106,12 +113,11 @@ class MK_SPRITES_OP_render_sprite_animation(bpy.types.Operator):
         # once all images rendered
         size = (mk_render_props.image_resolution_x, mk_render_props.image_resolution_y)
 
+        print("Auto resolution: ", mk_render_props.auto_resolution, mk_render_props.resolution_x, mk_render_props.resolution_y, mk_subject_props.rotations)
+        print("Auto resolution: ",mk_subject_props.obj_actions)
+
         if mk_render_props.auto_resolution:
-            size = AutoImageSize(
-                mk_render_props.resolution_x,
-                mk_render_props.resolution_y,
-                len(renderpaths)
-            )
+            size = self.AutoImageSize(mk_render_props, mk_subject_props, len(renderpaths), scene.frame_step)
             print(size)
 
         name = mk_subject_props.obj.name

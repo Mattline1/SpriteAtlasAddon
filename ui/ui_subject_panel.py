@@ -1,7 +1,6 @@
 import bpy
-from bpy.types import PropertyGroup, ID
-from bpy.props import PointerProperty, StringProperty, IntProperty, BoolProperty, CollectionProperty
-from ..utils.xmlutils import ExportXml
+
+from bpy.props import PointerProperty, IntProperty, CollectionProperty
 
 class MK_SPRITES_action_item(bpy.types.PropertyGroup):
     action: PointerProperty(

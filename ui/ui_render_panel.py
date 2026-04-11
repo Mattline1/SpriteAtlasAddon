@@ -1,8 +1,7 @@
 import bpy
 from bpy.types import PropertyGroup
-from bpy.props import PointerProperty, StringProperty, IntProperty, BoolProperty, EnumProperty
+from bpy.props import PointerProperty, IntProperty, BoolProperty, EnumProperty
 from bpy.app.translations import pgettext_tip as tip_
-from ..utils.xmlutils import ExportXml
 
 def update_default_render_size(self, context):
     context.scene.mk_sprites_render_panel_properties.resolution_x = int(self.resolution_presets)
@@ -14,11 +13,12 @@ class MK_SPRITES_PT_render_panel_properties(bpy.types.PropertyGroup):
         description="choose a common sprite size",
         items=
         [
-            ('16', '16x16', "Flat geometry", 16),
-            ('32', '32x32', "Use z value from shape geometry if exists", 32),
-            ('50', '50x50', "Use z value from shape geometry if exists", 50),
-            ('64', '64x64', "Extract z elevation value from an attribute field", 64),
-            ('128', '128x128', "Get z elevation value from an existing ground mesh", 128)
+            ('16', '16x16', "16x16 resolution", 16),
+            ('32', '32x32', "32x32 resolution", 32),
+            ('50', '50x50', "50x50 resolution", 50),
+            ('64', '64x64', "64x64 resolution", 64),
+            ('128', '128x128', "128x128 resolution", 128),
+            ('256', '256x256', "256x256 resolution", 256)
         ],
         update = update_default_render_size,
         default='32'
@@ -34,6 +34,10 @@ class MK_SPRITES_PT_render_panel_properties(bpy.types.PropertyGroup):
     )
     auto_resolution: BoolProperty(
         name="auto",
+        default=True
+    )
+    square_resolution: BoolProperty(
+        name="square",
         default=True
     )
     image_resolution_x: IntProperty(
@@ -121,6 +125,9 @@ class MK_SPRITES_PT_render_panel(bpy.types.Panel):
         col.prop(render_props, "resolution_presets")
 
         col.prop(render_props, "auto_resolution")
+        if render_props.auto_resolution:
+            col.prop(render_props, "square_resolution")
+
         sub = col.column(align=True)
         sub.enabled = not render_props.auto_resolution
         sub.prop(render_props, "image_resolution_x", text="ImageSize X")

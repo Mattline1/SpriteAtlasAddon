@@ -5,13 +5,11 @@ from . operators import op_render_sprite_animation, op_export_data_sheets
 from . ui import ui_export_panel, ui_render_panel, ui_subject_panel
 
 bl_info = {
-    "name": "Sprite Atlas Tools",
-    "author": "Martin Kearl",
-    "version": (0, 1),
-    "blender": (3, 0, 0),
-    "location": "View3D > UI > Sprites",
-    "description": "Tools for rendering and exporting sprite sheets",
-    "warning": "",
+    "name": "Sprite Atlas Generator",
+    "version": (1, 1),
+    "blender": (5, 0, 0),
+    "location": "3D Viewport > Side panel > Sprites",
+    "description": "Render and export sprite sheets",
     "doc_url": "https://github.com/Mattline1/SpriteAtlasAddon",
     "category": "Export",
 }
@@ -19,6 +17,8 @@ bl_info = {
 classes = (
     op_render_sprite_animation.MK_SPRITES_OP_render_sprite_animation,
     op_export_data_sheets.MK_SPRITES_OP_export_image_json,
+    op_export_data_sheets.MK_SPRITES_OP_export_bevy_image_json,
+    op_export_data_sheets.MK_SPRITES_OP_export_godot_sprite_frames,
     op_export_data_sheets.MK_SPRITES_OP_export_image_xml,
     ui_subject_panel.MK_SPRITES_OP_sprite_action_add,
     ui_subject_panel.MK_SPRITES_OP_sprite_action_remove,
